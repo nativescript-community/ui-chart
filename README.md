@@ -276,6 +276,9 @@ onChartLoaded(args) {
 
 [](#nativescript--svelte-5)
 
+
+[](#nativescript--svelte-5)
+
 ## NativeScript + Svelte 5
 The `svelte5` entry registers the chart elements and types their attributes: one import is enough (it needs `@nativescript-community/svelte-native` 5).
 ```ts
