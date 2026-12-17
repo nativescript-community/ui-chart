@@ -1719,12 +1719,12 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@nativescript-community/ui-canvas@npm:^4.6.41, @nativescript-community/ui-canvas@npm:^4.6.46":
-  version: 4.6.46
-  resolution: "@nativescript-community/ui-canvas@npm:4.6.46"
+"@nativescript-community/ui-canvas@npm:^4.7.0":
+  version: 4.7.0
+  resolution: "@nativescript-community/ui-canvas@npm:4.7.0"
   dependencies:
     "@nativescript-community/arraybuffers": "npm:^1.1.5"
-  checksum: 10/e9b53cda84de7b1a15d8990873a425471a448153b73d6e1c5e43b99c7d71ce8c1d53dc7f002dffda16fda4c7ebdda8b8256052192f10461461a8f58bf7d4992b
+  checksum: 10/208012f79af705a0f487d17e48e63cff5d0512db085dde6c8abe32e2fcecfe91bece030610664d835d45f81b9cc2b1f53cdec0540eaa1db53c984f254c8d1aa0
   languageName: node
   linkType: hard
 
@@ -1735,7 +1735,7 @@ __metadata:
     "@nativescript-community/additween": "npm:^4.0.9"
     "@nativescript-community/arraybuffers": "npm:^1.1.5"
     "@nativescript-community/gesturehandler": "npm:^2.0.44"
-    "@nativescript-community/ui-canvas": "npm:^4.6.46"
+    "@nativescript-community/ui-canvas": "npm:^4.7.0"
     downsample: "npm:^1.4.0"
     number-format.js: "npm:^2.0.9"
   languageName: unknown
@@ -11105,7 +11105,7 @@ __metadata:
     "@nativescript-community/arraybuffers": "npm:^1.1.5"
     "@nativescript-community/gesturehandler": "npm:^2.0.32"
     "@nativescript-community/plugin-seed-tools": "portal:tools"
-    "@nativescript-community/ui-canvas": "npm:^4.6.41"
+    "@nativescript-community/ui-canvas": "npm:^4.7.0"
     downsample: "npm:^1.4.0"
     number-format.js: "npm:^2.0.9"
   languageName: unknown
