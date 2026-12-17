@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.1.0](https://github.com/nativescript-community/ui-chart/compare/v2.0.33...v2.1.0) (2026-12-17)
+
+### Features
+
+* **svelte5:** declare the typed JSX attributes of the chart elements ([c990632](https://github.com/nativescript-community/ui-chart/commit/c9906327069427cd00424ad2516cf9d6e0047af8))
+* **svelte5:** register the chart elements and export their attribute types ([02de0d0](https://github.com/nativescript-community/ui-chart/commit/02de0d095ff3063eb865478999b8810313d70189))
+
 ## [2.0.33](https://github.com/nativescript-community/ui-chart/compare/v2.0.32...v2.0.33) (2026-11-12)
 
 ### Features
