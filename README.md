@@ -310,6 +310,8 @@ declare global {
 ```
 svelte-native lowercases the name it registers, so at runtime `<mychart>` and `<myChart>` are the same element. svelte-check looks the tag up as you write it in the template: a key is accepted as written and in lowercase, so declaring `myChart` types both `<myChart>` and `<mychart>`, but declaring `mychart` does not type `<myChart>`. Declare the key as you write the tag.
 
+Every chart event is typed both as `on:highlight={...}` and `onhighlight={...}`, and its `object` is the chart class of the element (`<linechart onhighlight={({ object }) => ...}>`: `object` is a `LineChart`). The event data types (`HighlightEventData`, `ChartTapEventData`, `ChartZoomEventData`...) are generic on the chart class and default to any chart.
+
 
 [](#about)
 
