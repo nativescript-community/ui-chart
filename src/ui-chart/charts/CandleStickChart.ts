@@ -17,6 +17,11 @@ export interface CustomRenderer extends BaseCustomRenderer {
     drawLines?: (c: Canvas, e: CandleEntry, range: number[] | TypedArray, open: number[] | TypedArray, close: number[] | TypedArray, paint: Paint) => void;
     drawHighlight?: (c: Canvas, e: Highlight, set: ICandleDataSet, paint: Paint) => void;
 }
+export interface CandleStickChartProperties {
+    customRenderer: CustomRenderer;
+}
+export interface CandleStickChart extends CandleStickChartProperties {}
+
 /**
  * Financial chart type that draws candle-sticks (OHCL chart).
  *
@@ -36,6 +41,4 @@ export class CandleStickChart extends BarLineChartBase<CandleEntry, ICandleDataS
     public get candleData() {
         return this.mData;
     }
-
-    customRenderer: CustomRenderer;
 }

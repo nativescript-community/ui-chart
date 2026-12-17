@@ -14,6 +14,23 @@ import { CLog, CLogTypes, Utils } from '../utils/Utils';
 const LOG_TAG = 'PieRadarChartBase';
 
 /**
+ * The attributes of the pie and radar charts, on top of `ChartProperties`.
+ * Merged into `PieRadarChartBase` below.
+ */
+export interface PieRadarChartProperties {
+    /** Sets the minimum offset (padding) around the chart, defaults to 0 */
+    minOffset: number;
+    drawHighlight: boolean;
+    /** Set this to true to allow highlighting per tap on the chart. */
+    highlightPerTapEnabled: boolean;
+    /** Set an offset for the rotation of the chart in degrees. Default 270 --> top (NORTH) */
+    rotationAngle: number;
+    /** Set this to true to enable the rotation / spinning of the chart by touch. Default: true */
+    rotationEnabled: boolean;
+}
+export interface PieRadarChartBase<U extends Entry, D extends IDataSet<U>, T extends ChartData<U, D>> extends PieRadarChartProperties {}
+
+/**
  * View that represents a pie chart. Draws cake like slices.
  *
 
@@ -36,9 +53,6 @@ export abstract class PieRadarChartBase<U extends Entry, D extends IDataSet<U>, 
      */
     protected mRotateEnabled: boolean = true;
 
-    /**
-     * Sets the minimum offset (padding) around the chart, defaults to 0
-     */
     minOffset: number = 0;
 
     drawHighlight = true;

@@ -27,30 +27,24 @@ export enum DrawOrder {
     SCATTER
 }
 /**
- * This chart class allows the combination of lines, bars, scatter and candle
- * data all displayed in one chart area.
- *
-
+ * The attributes of a `<combinedchart>`, on top of `BarLineChartProperties`.
+ * Merged into `CombinedChart` below.
  */
-export class CombinedChart extends BarLineChartBase<Entry, BarLineScatterCandleBubbleDataSet<Entry>, CombinedData> implements CombinedDataProvider {
-    renderer: CombinedChartRenderer;
+export interface CombinedChartProperties {
     /**
      * if set to true, all values are drawn above their bars, instead of below
      * their top
      */
-    drawValueAboveBarEnabled = true;
-
+    drawValueAboveBarEnabled: boolean;
     /**
      * flag that indicates whether the highlight should be full-bar oriented, or single-value?
      */
     highlightFullBarEnabled: boolean;
-
     /**
      * if set to true, a grey area is drawn behind each bar that indicates the
      * maximum value
      */
     drawBarShadowEnabled: boolean;
-
     /**
      * Sets the order in which the provided data objects should be drawn. The
      * earlier you place them in the provided array, the further they will be in
@@ -58,6 +52,19 @@ export class CombinedChart extends BarLineChartBase<Entry, BarLineScatterCandleB
      * DrawOrder.LINE }, the bars will be drawn behind the lines.
      */
     drawOrder: DrawOrder[];
+    customRenderer: CustomRenderer;
+}
+export interface CombinedChart extends CombinedChartProperties {}
+
+/**
+ * This chart class allows the combination of lines, bars, scatter and candle
+ * data all displayed in one chart area.
+ *
+
+ */
+export class CombinedChart extends BarLineChartBase<Entry, BarLineScatterCandleBubbleDataSet<Entry>, CombinedData> implements CombinedDataProvider {
+    renderer: CombinedChartRenderer;
+    drawValueAboveBarEnabled = true;
 
     protected init() {
         super.init();
@@ -163,6 +170,4 @@ export class CombinedChart extends BarLineChartBase<Entry, BarLineScatterCandleB
             this.marker.draw(c, pos[0], pos[1]);
         }
     }
-
-    customRenderer: CustomRenderer;
 }

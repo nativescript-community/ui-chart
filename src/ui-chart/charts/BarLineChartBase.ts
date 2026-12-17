@@ -1,5 +1,5 @@
 import { Canvas, Matrix, Paint } from '@nativescript-community/ui-canvas';
-import { EventData, Observable, Trace, profile } from '@nativescript/core';
+import { Color, EventData, Observable, Trace, profile } from '@nativescript/core';
 import { getEventOrGestureName } from '@nativescript/core/ui/core/bindable';
 import { GestureTypes } from '@nativescript/core/ui/gestures';
 import { LegendHorizontalAlignment, LegendOrientation, LegendVerticalAlignment } from '../components/Legend';
@@ -25,29 +25,74 @@ import { IDataSet } from '../interfaces/datasets/IDataSet';
 
 const LOG_TAG = 'BarLineChartBase';
 
-export abstract class BarLineChartBase<U extends Entry, D extends IBarLineScatterCandleBubbleDataSet<U>, T extends BarLineScatterCandleBubbleData<U, D>>
-    extends Chart<U, D, T>
-    implements BarLineScatterCandleBubbleDataProvider
-{
-    chartTouchListener: BarLineChartTouchListener;
-
+/**
+ * The attributes of the charts with axes (line, bar, scatter, bubble, candlestick, combined), on top of `ChartProperties`.
+ * Merged into `BarLineChartBase` below.
+ */
+export interface BarLineChartProperties {
     /**
      * the maximum number of entries to which values will be drawn
      * (entry numbers greater than this value will cause value-labels to disappear)
      */
-    maxVisibleValueCount = 100;
-
-    /**
-     * flag that indicates if auto scaling on the y axis is enabled
-     */
-    autoScaleMinMaxEnabled: boolean = false;
-
+    maxVisibleValueCount: number;
+    /** flag that indicates if auto scaling on the y axis is enabled */
+    autoScaleMinMaxEnabled: boolean;
     /**
      * flag that indicates if pinch-zoom is enabled. if true, both x and y axis
      * can be scaled with 2 fingers, if false, x and y axis can be scaled
      * separately
      */
     pinchZoomEnabled: boolean;
+    /** flag that indicates zoomed pan gesture should only work with 2 pointers */
+    zoomedPanWith2Pointers: boolean;
+    /** if true, dragging is enabled for the chart */
+    dragXEnabled: boolean;
+    dragYEnabled: boolean;
+    /** flag indicating if the grid background should be drawn or not */
+    drawGridBackgroundEnabled: boolean;
+    drawBorders: boolean;
+    clipValuesToContent: boolean;
+    clipDataToContent: boolean;
+    drawHighlight: boolean;
+    /** wheter to highlight drawing will be clipped to contentRect, otherwise they can bleed outside the content rect. */
+    clipHighlightToContent: boolean;
+    /** Sets the minimum offset (padding) around the chart, defaults to 15 */
+    minOffset: number;
+    /** flag indicating if the chart should stay at the same position after a rotation. Default is false. */
+    keepPositionOnRotation: boolean;
+    /** Sets the color for the background of the chart-drawing area (everything behind the grid lines). */
+    gridBackgroundColor: Color | string;
+    /** Set this to true to enable dragging (moving the chart with the finger) for the chart (this does not effect scaling). */
+    dragEnabled: boolean;
+    /** Set this to true to enable scaling (zooming in and out by gesture) for the chart on both X- and Y-Axis. */
+    scaleEnabled: boolean;
+    scaleXEnabled: boolean;
+    scaleYEnabled: boolean;
+    /** Set this to true to enable zooming in by double-tap on the chart. Default: enabled */
+    doubleTapToZoomEnabled: boolean;
+    /**
+     * Set this to true to allow highlighting per dragging over the chart
+     * surface when it is fully zoomed out. Default: true
+     */
+    highlightPerDragEnabled: boolean;
+    /** Set this to true to allow highlighting per tap on the chart. */
+    highlightPerTapEnabled: boolean;
+    /** The size of the area (range on the x-axis) that should be maximum visible at once (no further zooming out allowed). */
+    visibleXRangeMaximum: number;
+    /** The size of the area (range on the x-axis) that should be minimum visible at once (no further zooming in allowed). */
+    visibleXRangeMinimum: number;
+}
+export interface BarLineChartBase<U extends Entry, D extends IBarLineScatterCandleBubbleDataSet<U>, T extends BarLineScatterCandleBubbleData<U, D>> extends BarLineChartProperties {}
+
+export abstract class BarLineChartBase<U extends Entry, D extends IBarLineScatterCandleBubbleDataSet<U>, T extends BarLineScatterCandleBubbleData<U, D>>
+    extends Chart<U, D, T>
+    implements BarLineScatterCandleBubbleDataProvider
+{
+    chartTouchListener: BarLineChartTouchListener;
+
+    maxVisibleValueCount = 100;
+
+    autoScaleMinMaxEnabled: boolean = false;
 
     /**
      * flag that indicates if double tap zoom is enabled or not
@@ -60,16 +105,7 @@ export abstract class BarLineChartBase<U extends Entry, D extends IBarLineScatte
      */
     protected mHighlightPerDragEnabled: boolean;
 
-    /**
-     * flag that indicates zoomed pan gesture should only work with 2 pointers
-     */
     zoomedPanWith2Pointers: boolean = false;
-
-    /**
-     * if true, dragging is enabled for the chart
-     */
-    dragXEnabled: boolean;
-    dragYEnabled: boolean;
 
     private mScaleXEnabled: boolean;
     private mScaleYEnabled: boolean;
@@ -81,28 +117,13 @@ export abstract class BarLineChartBase<U extends Entry, D extends IBarLineScatte
 
     protected mBorderPaint: Paint;
 
-    /**
-     * flag indicating if the grid background should be drawn or not
-     */
-    drawGridBackgroundEnabled: boolean;
-
-    drawBorders: boolean;
-
     clipValuesToContent = true;
 
     clipDataToContent = true;
 
     drawHighlight = true;
 
-    /**
-     * Sets the minimum offset (padding) around the chart, defaults to 15
-     */
     minOffset = 15;
-
-    /**
-     * flag indicating if the chart should stay at the same position after a rotation. Default is false.
-     */
-    keepPositionOnRotation: boolean;
 
     /**
      * the object representing the labels on the left y-axis
@@ -1123,10 +1144,6 @@ export abstract class BarLineChartBase<U extends Entry, D extends IBarLineScatte
         return this.mHighlightPerTapEnabled;
     }
 
-    /**
-     * wheter to highlight drawing will be clipped to contentRect,
-     * otherwise they can bleed outside the content rect.
-     */
     clipHighlightToContent = true;
 
     /**

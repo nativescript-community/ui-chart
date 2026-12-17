@@ -13,6 +13,11 @@ export interface CustomRenderer extends BaseCustomRenderer {
     drawHighlight?: (c: Canvas, e: Highlight, cx: number, cy: number, radius: number, paint: Paint) => void;
 }
 
+export interface BubbleChartProperties {
+    customRenderer: CustomRenderer;
+}
+export interface BubbleChart extends BubbleChartProperties {}
+
 /**
  * The BubbleChart. Draws bubbles. Bubble chart implementation: Copyright 2015
  * Pierre-Marc Airoldi Licensed under Apache License 2.0. In the BubbleChart, it
@@ -32,5 +37,4 @@ export class BubbleChart extends BarLineChartBase<BubbleEntry, IBubbleDataSet, B
     public get bubbleData() {
         return this.mData;
     }
-    customRenderer: CustomRenderer;
 }

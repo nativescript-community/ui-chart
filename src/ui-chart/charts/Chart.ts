@@ -1,6 +1,13 @@
-import { PanGestureHandlerOptions, PinchGestureHandlerOptions, RotationGestureHandlerOptions, TapGestureHandlerOptions } from '@nativescript-community/gesturehandler';
+import {
+    GestureStateEventData,
+    GestureTouchEventData,
+    PanGestureHandlerOptions,
+    PinchGestureHandlerOptions,
+    RotationGestureHandlerOptions,
+    TapGestureHandlerOptions
+} from '@nativescript-community/gesturehandler';
 import { Align, Canvas, CanvasView, Paint } from '@nativescript-community/ui-canvas';
-import { EventData, Font, Utils as NUtils, Trace } from '@nativescript/core';
+import { Color, EventData, Font, Utils as NUtils, Trace } from '@nativescript/core';
 import { ChartAnimator, EasingFunction } from '../animation/ChartAnimator';
 import { Description } from '../components/Description';
 import { IMarker } from '../components/IMarker';
@@ -31,7 +38,84 @@ const LOG_TAG = 'NSChart';
 export interface HighlightEventData extends EventData {
     entry?: Entry;
     highlight?: Highlight;
+    highlights?: Highlight[];
 }
+
+/** `data` of the gesture handler event a chart event (`pan`, `pinch`, `rotate`, `tap`, `doubleTap`) comes from. */
+export type ChartGestureData = GestureTouchEventData['data'] | GestureStateEventData['data'];
+
+/** Event data of the `pan`, `pinch` and `rotate` events. */
+export interface ChartGestureEventData extends EventData {
+    data: ChartGestureData;
+}
+
+/** Event data of the `tap` and `doubleTap` events. */
+export interface ChartTapEventData extends ChartGestureEventData {
+    highlight?: Highlight;
+    highlights?: Highlight[];
+}
+
+/** Event data of the `zoom` event. `x` and `y` are the zoom center. */
+export interface ChartZoomEventData extends EventData {
+    scaleX: number;
+    scaleY: number;
+    x: number;
+    y: number;
+}
+
+/** Event data of the `translate` event. */
+export interface ChartTranslateEventData extends EventData {
+    distanceX: number;
+    distanceY: number;
+}
+
+/** Event data of the `postDraw` event. */
+export interface ChartPostDrawEventData extends EventData {
+    canvas: Canvas;
+}
+
+/**
+ * The attributes every chart element accepts: what a template can set on a `<linechart>`, `<piechart>`...
+ * The JSX typings of the svelte 5 binding (`@nativescript-community/ui-chart/svelte5`) are built from this interface
+ * and the ones of the chart classes, so a property is an element attribute when it is declared here.
+ * Merged into `Chart` below.
+ */
+export interface ChartProperties {
+    /** If set to true, chart continues to scroll after touch up. */
+    dragDecelerationEnabled: boolean;
+    /**
+     * Deceleration friction coefficient in [0 ; 1] interval, higher values indicate that speed will decrease slowly,
+     * for example if it set to 0, it will stop immediately. value must be < 1.0
+     */
+    dragDecelerationFrictionCoef: number;
+    /** Paint used for drawing the description text in the bottom right corner of the chart. */
+    descPaint: Paint;
+    /** Text that is displayed when the chart is empty. */
+    noDataText: string;
+    /** Sets the color of the no data text. */
+    noDataTextColor: Color | string;
+    /** Sets the typeface to be used for the no data text. */
+    noDataTextTypeface: Font;
+    /** Extra offsets to be appended to the viewport. */
+    extraTopOffset: number;
+    extraRightOffset: number;
+    extraBottomOffset: number;
+    extraLeftOffset: number;
+    /** Extra offsets to be appended to the viewport, as `[left, top, right, bottom]`. */
+    extraOffsets: [number, number, number, number];
+    /** The maximum distance in dp away from an entry causing it to highlight. */
+    maxHighlightDistance: number;
+    /** Wether to filter highlights by axis. Default is true. */
+    highlightsFilterByAxis: boolean;
+    /** Wether to disable scroll while touching the chart. Default to true. */
+    disableScrollEnabled: boolean;
+    /** If set to true, the marker view is drawn when a value is clicked. */
+    drawMarkersEnabled: boolean;
+    /** The view that represents the marker. */
+    marker: IMarker;
+}
+export interface Chart<U extends Entry, D extends IDataSet<U>, T extends ChartData<U, D>> extends ChartProperties {}
+
 /**
  * Baseclass of all Chart-Views.
  *
@@ -53,16 +137,8 @@ export abstract class Chart<U extends Entry, D extends IDataSet<U>, T extends Ch
      */
     protected mHighlightPerTapEnabled: boolean;
 
-    /**
-     * If set to true, chart continues to scroll after touch up
-     */
     dragDecelerationEnabled = true;
 
-    /**
-     * Deceleration friction coefficient in [0 ; 1] interval, higher values
-     * indicate that speed will decrease slowly, for example if it set to 0, it
-     * will stop immediately. value must be < 1.0
-     */
     dragDecelerationFrictionCoef = 0.9;
 
     /**
@@ -70,12 +146,6 @@ export abstract class Chart<U extends Entry, D extends IDataSet<U>, T extends Ch
      * considering the provided minimum and maximum values, number of digits depends on provided chart-data
      */
     defaultValueFormatter = new DefaultValueFormatter(0);
-
-    /**
-     * palet object used for drawing the description text in the bottom right
-     * corner of the chart
-     */
-    descPaint: Paint;
 
     /**
      * palet object for drawing the information text when there are no values in
@@ -100,9 +170,6 @@ export abstract class Chart<U extends Entry, D extends IDataSet<U>, T extends Ch
 
     chartTouchListener: ChartTouchListener<any>;
 
-    /**
-     * text that is displayed when the chart is empty
-     */
     noDataText = null;
 
     /**
@@ -129,9 +196,6 @@ export abstract class Chart<U extends Entry, D extends IDataSet<U>, T extends Ch
      */
     animator: ChartAnimator;
 
-    /**
-     * Extra offsets to be appended to the viewport
-     */
     extraTopOffset = 0;
     extraRightOffset = 0;
     extraBottomOffset = 0;
@@ -159,19 +223,10 @@ export abstract class Chart<U extends Entry, D extends IDataSet<U>, T extends Ch
      */
     indicesToHighlight: Highlight[];
 
-    /**
-     * The maximum distance in dp away from an entry causing it to highlight.
-     */
     maxHighlightDistance = 500;
 
-    /**
-     * Wether to filter highlights by axis. Default is true
-     */
     highlightsFilterByAxis = true;
 
-    /**
-     * Wether to disable scroll while touching the chart. Default to true
-     */
     disableScrollEnabled = true;
     /**
      * tasks to be done after the view is setup
@@ -222,6 +277,7 @@ export abstract class Chart<U extends Entry, D extends IDataSet<U>, T extends Ch
         return this.mInfoPaint;
     }
 
+    // not in `ChartProperties`: the view declares them too, with a wider type, so they can not be merged
     public panGestureOptions: PanGestureHandlerOptions & { gestureTag?: number };
     public tapGestureOptions: TapGestureHandlerOptions & { gestureTag?: number };
     public doubleTapGestureOptions: TapGestureHandlerOptions & { gestureTag?: number };
@@ -647,15 +703,7 @@ export abstract class Chart<U extends Entry, D extends IDataSet<U>, T extends Ch
      */
     /** BELOW CODE IS FOR THE MARKER VIEW */
 
-    /**
-     * if set to true, the marker view is drawn when a value is clicked
-     */
     drawMarkersEnabled = true;
-
-    /**
-     * the view that represents the marker
-     */
-    marker: IMarker;
 
     /**
      * draws all MarkerViews on the highlighted positions

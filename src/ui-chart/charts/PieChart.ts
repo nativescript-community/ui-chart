@@ -1,5 +1,5 @@
 import { Canvas, Paint, Path, RectF } from '@nativescript-community/ui-canvas';
-import { Trace } from '@nativescript/core';
+import { Color, Trace } from '@nativescript/core';
 import { Font } from '@nativescript/core/ui/styling/font';
 import { Entry } from '../data/Entry';
 import { PieData } from '../data/PieData';
@@ -18,6 +18,77 @@ export interface CustomRenderer extends BaseCustomRenderer {
     drawSlice?: (c: Canvas, e: Entry, slice: Path, paint: Paint) => void;
     drawHighlight?: (c: Canvas, e: Highlight, slice: Path, paint: Paint) => void;
 }
+
+/**
+ * The attributes of a `<piechart>`, on top of `PieRadarChartProperties`.
+ * Merged into `PieChart` below.
+ */
+export interface PieChartProperties {
+    /** flag indicating if entry labels should be drawn or not */
+    drawEntryLabels: boolean;
+    /** if true, the white hole inside the chart will be drawn */
+    drawHoleEnabled: boolean;
+    /** if true, the hole will see-through to the inner tips of the slices */
+    drawSlicesUnderHoleEnabled: boolean;
+    /** if true, the values inside the piechart are drawn as percent values */
+    usePercentValues: boolean;
+    /** if true, the slices of the piechart are rounded */
+    drawRoundedSlices: boolean;
+    /** the text that is drawn in the center of the pie-chart */
+    centerText: string;
+    /**
+     * the radius of the transparent circle that is drawn next to the hole
+     * in the piechart in percent of the maximum radius (max = the radius of the
+     * whole chart), default 55% -> means 5% larger than the center-hole by
+     */
+    transparentCircleRadiusPercent: number;
+    /** if enabled, centertext is drawn */
+    drawCenterText: boolean;
+    /**
+     * the rectangular radius of the bounding box for the center text, as a percentage of the pie
+     * hole
+     * default 100
+     */
+    centerTextRadiusPercent: number;
+    /** the color for the hole that is drawn in the center of the PieChart (if enabled). */
+    holeColor: Color | string;
+    /** the typeface for the center-text paint */
+    centerTextTypeface: Font;
+    /** the size of the center text of the PieChart in dp. */
+    centerTextSize: number;
+    /** the offset the center text should have from it's original position in dp. Default x = 0, y = 0 */
+    centerTextOffset: MPPointF;
+    /** the color of the center text of the PieChart. */
+    centerTextColor: Color | string;
+    /**
+     * the radius of the hole in the center of the piechart in percent of
+     * the maximum radius (max = the radius of the whole chart), default 50%
+     */
+    holeRadius: number;
+    /** the color the transparent-circle should have. */
+    transparentCircleColor: Color | string;
+    /** the amount of transparency the transparent circle should have 0 = fully transparent, 255 = fully opaque. */
+    transparentCircleAlpha: number;
+    /** the color the entry labels are drawn with. */
+    entryLabelColor: Color | string;
+    /** a custom font for the drawing of the entry labels. */
+    entryLabelTypeface: Font;
+    /** the size of the entry labels in dp. Default: 13dp */
+    entryLabelTextSize: number;
+    /**
+     * the max angle that is used for calculating the pie-circle. 360 means
+     * it's a full PieChart, 180 results in a half-pie-chart. Default: 360 (min 90, max 360)
+     */
+    maxAngle: number;
+    /**
+     * the angle to set minimum size for slices, only works if there is enough room for all
+     * slices to have the minimum angle. Default: 0
+     */
+    minAngleForSlices: number;
+    customRenderer: CustomRenderer;
+}
+export interface PieChart extends PieChartProperties {}
+
 /**
  * View that represents a pie chart. Draws cake like slices.
  *
@@ -31,9 +102,6 @@ export class PieChart extends PieRadarChartBase<Entry, PieDataSet, PieData> {
      */
     readonly circleBox: RectF = new RectF(0, 0, 0, 0);
 
-    /**
-     * flag indicating if entry labels should be drawn or not
-     */
     drawEntryLabels: boolean = true;
 
     /**
@@ -46,29 +114,8 @@ export class PieChart extends PieRadarChartBase<Entry, PieDataSet, PieData> {
      */
     private mAbsoluteAngles: number[] = [];
 
-    /**
-     * if true, the white hole inside the chart will be drawn
-     */
     drawHoleEnabled: boolean = true;
 
-    /**
-     * if true, the hole will see-through to the inner tips of the slices
-     */
-    drawSlicesUnderHoleEnabled: boolean;
-
-    /**
-     * if true, the values inside the piechart are drawn as percent values
-     */
-    usePercentValues: boolean;
-
-    /**
-     * if true, the slices of the piechart are rounded
-     */
-    drawRoundedSlices: boolean;
-
-    /**
-     * variable for the text that is drawn in the center of the pie-chart
-     */
     centerText = '';
 
     private mCenterTextOffset: MPPointF = { x: 0, y: 0 };
@@ -79,23 +126,10 @@ export class PieChart extends PieRadarChartBase<Entry, PieDataSet, PieData> {
      */
     private mHoleRadiusPercent: number = 50;
 
-    /**
-     * the radius of the transparent circle that is drawn next to the hole
-     * in the piechart in percent of the maximum radius (max = the radius of the
-     * whole chart), default 55% -> means 5% larger than the center-hole by
-     */
     transparentCircleRadiusPercent: number = 55;
 
-    /**
-     * if enabled, centertext is drawn
-     */
     drawCenterText: boolean = true;
 
-    /**
-     * the rectangular radius of the bounding box for the center text, as a percentage of the pie
-     * hole
-     * default 1.f (100%)
-     */
     centerTextRadiusPercent: number = 100;
 
     protected mMaxAngle: number = 360;
@@ -551,6 +585,4 @@ export class PieChart extends PieRadarChartBase<Entry, PieDataSet, PieData> {
         }
         //super.onDetachedFromWindow();
     }
-
-    customRenderer: CustomRenderer;
 }

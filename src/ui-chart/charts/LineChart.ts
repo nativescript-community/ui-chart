@@ -16,6 +16,15 @@ export interface CustomRenderer extends BaseCustomRenderer {
     drawFill?: (c: Canvas, dataSet: LineDataSet, spline: Path, trans: Transformer, min: number, max: number, superMethod:Function) => void;
 }
 
+/**
+ * The attributes of a `<linechart>`, on top of `BarLineChartProperties`.
+ * Merged into `LineChart` below.
+ */
+export interface LineChartProperties {
+    customRenderer: CustomRenderer;
+}
+export interface LineChart extends LineChartProperties {}
+
 export class LineChart extends BarLineChartBase<Entry, LineDataSet, LineData> implements LineDataProvider {
     renderer: LineChartRenderer;
     protected init() {
@@ -35,6 +44,4 @@ export class LineChart extends BarLineChartBase<Entry, LineDataSet, LineData> im
         }
         // super._onDetachedFromWindow();
     }
-
-    customRenderer: CustomRenderer;
 }
