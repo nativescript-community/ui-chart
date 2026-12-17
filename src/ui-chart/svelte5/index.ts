@@ -5,17 +5,16 @@
 /// <reference types="@nativescript-community/svelte-native" preserve="true" />
 /// <reference types="@nativescript-community/ui-canvas/svelte5" preserve="true" />
 import { registerNativeViewElement } from '@nativescript-community/svelte-native/dom';
-import type { EventData } from '@nativescript/core';
 import type { BarChart, BarChartProperties } from '../charts/BarChart';
-import type { BarLineChartProperties } from '../charts/BarLineChartBase';
+import type { BarLineChartBase, BarLineChartProperties } from '../charts/BarLineChartBase';
 import type { BubbleChart, BubbleChartProperties } from '../charts/BubbleChart';
 import type { CandleStickChart, CandleStickChartProperties } from '../charts/CandleStickChart';
-import type { Chart, ChartGestureEventData, ChartPostDrawEventData, ChartProperties, ChartTapEventData, ChartTranslateEventData, ChartZoomEventData, HighlightEventData } from '../charts/Chart';
+import type { Chart, ChartDrawEventData, ChartEventData, ChartGestureEventData, ChartPostDrawEventData, ChartProperties, ChartTapEventData, ChartTranslateEventData, ChartZoomEventData, HighlightEventData } from '../charts/Chart';
 import type { CombinedChart, CombinedChartProperties } from '../charts/CombinedChart';
 import type { HorizontalBarChart } from '../charts/HorizontalBarChart';
 import type { LineChart, LineChartProperties } from '../charts/LineChart';
 import type { PieChart, PieChartProperties } from '../charts/PieChart';
-import type { PieRadarChartProperties } from '../charts/PieRadarChartBase';
+import type { PieRadarChartBase, PieRadarChartProperties } from '../charts/PieRadarChartBase';
 import type { RadarChart, RadarChartProperties } from '../charts/RadarChart';
 import type { ScatterChart, ScatterChartProperties } from '../charts/ScatterChart';
 
@@ -36,62 +35,83 @@ export function register() {
 // A chart raises its own `tap`, `pan`... events with its own data instead of the view gesture ones, and its gesture
 // options are the object of the chart class (not the `(view, tag, rootTag) => options` function): the chart types
 // these attributes again itself, so they are left out of the base ones.
+// `draw` and `layoutChanged` are the canvas / view events, typed again with the chart as `object`.
 type ChartGestureOptionsAttributes = 'panGestureOptions' | 'tapGestureOptions' | 'doubleTapGestureOptions' | 'pinchGestureOptions' | 'rotationGestureOptions';
+type ChartViewEvents = 'on:draw' | 'ondraw' | 'on:layoutChanged' | 'onlayoutChanged';
 type BarLineChartGestureEvents = 'on:tap' | 'ontap' | 'on:doubleTap' | 'ondoubleTap' | 'ondoubletap' | 'on:pan' | 'onpan' | 'on:pinch' | 'onpinch';
 type PieRadarChartGestureEvents = 'on:tap' | 'ontap';
 
+// Each event is declared twice, `on:name` and `onname`, like the view events of svelte-native.
+type EventHandlers<Events> = { [Name in keyof Events & string as `on:${Name}` | `on${Name}`]?: (args: Events[Name]) => void };
+
+type AnyChart = Chart<any, any, any>;
+type ChartEvents<Instance extends AnyChart> = {
+    draw: ChartDrawEventData<Instance>;
+    postDraw: ChartPostDrawEventData<Instance>;
+    highlight: HighlightEventData<Instance>;
+    sizeChanged: ChartEventData<Instance>;
+    layoutChanged: ChartEventData<Instance>;
+};
+type BarLineChartEvents<Instance extends AnyChart> = {
+    zoom: ChartZoomEventData<Instance>;
+    translate: ChartTranslateEventData<Instance>;
+    pan: ChartGestureEventData<Instance>;
+    pinch: ChartGestureEventData<Instance>;
+    tap: ChartTapEventData<Instance>;
+    doubleTap: ChartTapEventData<Instance>;
+    doubletap: ChartTapEventData<Instance>;
+    firstOffsetsCalculated: ChartEventData<Instance>;
+};
+type PieRadarChartEvents<Instance extends AnyChart> = {
+    tap: ChartTapEventData<Instance>;
+    rotate: ChartGestureEventData<Instance>;
+};
+
 declare global {
     namespace svelteNative.JSX {
-        interface ChartAttributes
-            extends Omit<CanvasAttributes, ChartGestureOptionsAttributes>,
+        // `Instance` is the class of the chart: it types the `object` of the events
+        interface ChartAttributes<Instance extends AnyChart = AnyChart>
+            extends Omit<CanvasAttributes, ChartGestureOptionsAttributes | ChartViewEvents>,
                 Partial<ChartProperties>,
                 // declared by the chart class, not in `ChartProperties`
-                Partial<Pick<Chart<any, any, any>, ChartGestureOptionsAttributes>> {
-            'on:highlight'?: (args: HighlightEventData) => void;
-            'on:postDraw'?: (args: ChartPostDrawEventData) => void;
-            'on:sizeChanged'?: (args: EventData) => void;
-        }
+                Partial<Pick<AnyChart, ChartGestureOptionsAttributes>>,
+                EventHandlers<ChartEvents<Instance>> {}
         // line, bar, scatter, bubble, candlestick and combined
-        interface BarLineChartAttributes extends Omit<ChartAttributes, BarLineChartGestureEvents>, Partial<BarLineChartProperties> {
-            'on:zoom'?: (args: ChartZoomEventData) => void;
-            'on:translate'?: (args: ChartTranslateEventData) => void;
-            'on:pan'?: (args: ChartGestureEventData) => void;
-            'on:pinch'?: (args: ChartGestureEventData) => void;
-            'on:tap'?: (args: ChartTapEventData) => void;
-            'on:doubleTap'?: (args: ChartTapEventData) => void;
-            'on:firstOffsetsCalculated'?: (args: EventData) => void;
-        }
+        interface BarLineChartAttributes<Instance extends BarLineChartBase<any, any, any> = BarLineChartBase<any, any, any>>
+            extends Omit<ChartAttributes<Instance>, BarLineChartGestureEvents>,
+                Partial<BarLineChartProperties>,
+                EventHandlers<BarLineChartEvents<Instance>> {}
         // pie and radar
-        interface PieRadarChartAttributes extends Omit<ChartAttributes, PieRadarChartGestureEvents>, Partial<PieRadarChartProperties> {
-            'on:tap'?: (args: ChartTapEventData) => void;
-            'on:rotate'?: (args: ChartGestureEventData) => void;
-        }
+        interface PieRadarChartAttributes<Instance extends PieRadarChartBase<any, any, any> = PieRadarChartBase<any, any, any>>
+            extends Omit<ChartAttributes<Instance>, PieRadarChartGestureEvents>,
+                Partial<PieRadarChartProperties>,
+                EventHandlers<PieRadarChartEvents<Instance>> {}
 
-        interface LineChartAttributes extends BarLineChartAttributes, Partial<LineChartProperties> {
+        interface LineChartAttributes extends BarLineChartAttributes<LineChart>, Partial<LineChartProperties> {
             data?: LineChart['data'];
         }
-        interface ScatterChartAttributes extends BarLineChartAttributes, Partial<ScatterChartProperties> {
+        interface ScatterChartAttributes extends BarLineChartAttributes<ScatterChart>, Partial<ScatterChartProperties> {
             data?: ScatterChart['data'];
         }
-        interface CombinedChartAttributes extends BarLineChartAttributes, Partial<CombinedChartProperties> {
+        interface CombinedChartAttributes extends BarLineChartAttributes<CombinedChart>, Partial<CombinedChartProperties> {
             data?: CombinedChart['data'];
         }
-        interface BarChartAttributes extends BarLineChartAttributes, Partial<BarChartProperties> {
+        interface BarChartAttributes extends BarLineChartAttributes<BarChart>, Partial<BarChartProperties> {
             data?: BarChart['data'];
         }
-        interface HorizontalBarChartAttributes extends BarLineChartAttributes, Partial<BarChartProperties> {
+        interface HorizontalBarChartAttributes extends BarLineChartAttributes<HorizontalBarChart>, Partial<BarChartProperties> {
             data?: HorizontalBarChart['data'];
         }
-        interface BubbleChartAttributes extends BarLineChartAttributes, Partial<BubbleChartProperties> {
+        interface BubbleChartAttributes extends BarLineChartAttributes<BubbleChart>, Partial<BubbleChartProperties> {
             data?: BubbleChart['data'];
         }
-        interface CandleStickChartAttributes extends BarLineChartAttributes, Partial<CandleStickChartProperties> {
+        interface CandleStickChartAttributes extends BarLineChartAttributes<CandleStickChart>, Partial<CandleStickChartProperties> {
             data?: CandleStickChart['data'];
         }
-        interface PieChartAttributes extends PieRadarChartAttributes, Partial<PieChartProperties> {
+        interface PieChartAttributes extends PieRadarChartAttributes<PieChart>, Partial<PieChartProperties> {
             data?: PieChart['data'];
         }
-        interface RadarChartAttributes extends PieRadarChartAttributes, Partial<RadarChartProperties> {
+        interface RadarChartAttributes extends PieRadarChartAttributes<RadarChart>, Partial<RadarChartProperties> {
             data?: RadarChart['data'];
         }
 
@@ -110,9 +130,9 @@ declare global {
 }
 
 // to type a chart registered under another name, see the readme
-export type ChartAttributes = svelteNative.JSX.ChartAttributes;
-export type BarLineChartAttributes = svelteNative.JSX.BarLineChartAttributes;
-export type PieRadarChartAttributes = svelteNative.JSX.PieRadarChartAttributes;
+export type ChartAttributes<Instance extends AnyChart = AnyChart> = svelteNative.JSX.ChartAttributes<Instance>;
+export type BarLineChartAttributes<Instance extends BarLineChartBase<any, any, any> = BarLineChartBase<any, any, any>> = svelteNative.JSX.BarLineChartAttributes<Instance>;
+export type PieRadarChartAttributes<Instance extends PieRadarChartBase<any, any, any> = PieRadarChartBase<any, any, any>> = svelteNative.JSX.PieRadarChartAttributes<Instance>;
 export type LineChartAttributes = svelteNative.JSX.LineChartAttributes;
 export type ScatterChartAttributes = svelteNative.JSX.ScatterChartAttributes;
 export type CombinedChartAttributes = svelteNative.JSX.CombinedChartAttributes;

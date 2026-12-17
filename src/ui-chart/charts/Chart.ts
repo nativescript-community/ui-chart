@@ -35,7 +35,15 @@ const LOG_TAG = 'NSChart';
 //     }
 // }
 
-export interface HighlightEventData extends EventData {
+/**
+ * Base of the chart event data: `object` is the chart that raised the event, typed with its class
+ * (`HighlightEventData<LineChart>`). The default is any chart, so an handler typed with the plain data keeps working.
+ */
+export interface ChartEventData<T extends Chart<any, any, any> = Chart<any, any, any>> extends EventData {
+    object: T;
+}
+
+export interface HighlightEventData<T extends Chart<any, any, any> = Chart<any, any, any>> extends ChartEventData<T> {
     entry?: Entry;
     highlight?: Highlight;
     highlights?: Highlight[];
@@ -45,18 +53,18 @@ export interface HighlightEventData extends EventData {
 export type ChartGestureData = GestureTouchEventData['data'] | GestureStateEventData['data'];
 
 /** Event data of the `pan`, `pinch` and `rotate` events. */
-export interface ChartGestureEventData extends EventData {
+export interface ChartGestureEventData<T extends Chart<any, any, any> = Chart<any, any, any>> extends ChartEventData<T> {
     data: ChartGestureData;
 }
 
 /** Event data of the `tap` and `doubleTap` events. */
-export interface ChartTapEventData extends ChartGestureEventData {
+export interface ChartTapEventData<T extends Chart<any, any, any> = Chart<any, any, any>> extends ChartGestureEventData<T> {
     highlight?: Highlight;
     highlights?: Highlight[];
 }
 
 /** Event data of the `zoom` event. `x` and `y` are the zoom center. */
-export interface ChartZoomEventData extends EventData {
+export interface ChartZoomEventData<T extends Chart<any, any, any> = Chart<any, any, any>> extends ChartEventData<T> {
     scaleX: number;
     scaleY: number;
     x: number;
@@ -64,13 +72,18 @@ export interface ChartZoomEventData extends EventData {
 }
 
 /** Event data of the `translate` event. */
-export interface ChartTranslateEventData extends EventData {
+export interface ChartTranslateEventData<T extends Chart<any, any, any> = Chart<any, any, any>> extends ChartEventData<T> {
     distanceX: number;
     distanceY: number;
 }
 
 /** Event data of the `postDraw` event. */
-export interface ChartPostDrawEventData extends EventData {
+export interface ChartPostDrawEventData<T extends Chart<any, any, any> = Chart<any, any, any>> extends ChartEventData<T> {
+    canvas: Canvas;
+}
+
+/** Event data of the `draw` event (a chart is a canvas view). */
+export interface ChartDrawEventData<T extends Chart<any, any, any> = Chart<any, any, any>> extends ChartEventData<T> {
     canvas: Canvas;
 }
 
