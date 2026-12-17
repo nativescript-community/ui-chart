@@ -19,36 +19,37 @@ export interface CustomRenderer extends BaseCustomRenderer {
     drawHighlight?: (c: Canvas, e: Highlight, left: number, top: number, right: number, bottom: number, paint: Paint) => void;
 }
 
-export class BarChart extends BarLineChartBase<Entry, BarDataSet, BarData> implements BarDataProvider {
-    protected mRenderer: BarChartRenderer;
+/**
+ * The attributes of a `<barchart>` and a `<horizontalbarchart>`, on top of `BarLineChartProperties`.
+ * Merged into `BarChart` below.
+ */
+export interface BarChartProperties {
     /**
      * Set this to true to make the highlight operation full-bar oriented, false to make it highlight single values (relevant
      * only for stacked). If enabled, highlighting operations will highlight the whole bar, even if only a single stack entry
      * was tapped.
      * Default: false
-     *
-     * @param enabled
      */
-    highlightFullBarEnabled = false;
-
+    highlightFullBarEnabled: boolean;
     /**
      * Adds half of the bar width to each side of the x-axis range in order to allow the bars of the barchart to be
      * fully displayed.
      * Default: false
      */
     fitBars: boolean;
-
-    /**
-     * if set to true, all values are drawn above their bars, instead of below their top
-     */
-    drawValueAboveBarEnabled = true;
-
-    /**
-     * if set to true, a grey area is drawn behind each bar that indicates the maximum value
-     */
+    /** if set to true, all values are drawn above their bars, instead of below their top */
+    drawValueAboveBarEnabled: boolean;
+    /** if set to true, a grey area is drawn behind each bar that indicates the maximum value */
     drawBarShadowEnabled: boolean;
-
     customRenderer: CustomRenderer;
+}
+export interface BarChart extends BarChartProperties {}
+
+export class BarChart extends BarLineChartBase<Entry, BarDataSet, BarData> implements BarDataProvider {
+    protected mRenderer: BarChartRenderer;
+    highlightFullBarEnabled = false;
+
+    drawValueAboveBarEnabled = true;
 
     protected init() {
         super.init();

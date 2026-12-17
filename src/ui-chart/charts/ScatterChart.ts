@@ -24,6 +24,11 @@ export enum ScatterShape {
     CHEVRON_UP = 'CHEVRON_UP',
     CHEVRON_DOWN = 'CHEVRON_DOWN'
 }
+export interface ScatterChartProperties {
+    customRenderer: CustomRenderer;
+}
+export interface ScatterChart extends ScatterChartProperties {}
+
 /**
  * The ScatterChart. Draws dots, triangles, squares and custom shapes into the
  * Chart-View. CIRCLE and SCQUARE offer the best performance, TRIANGLE has the
@@ -46,6 +51,4 @@ export class ScatterChart extends BarLineChartBase<Entry, IScatterDataSet, Scatt
     public get scatterData() {
         return this.mData;
     }
-
-    customRenderer: CustomRenderer;
 }

@@ -19,6 +19,33 @@ export interface CustomRenderer extends BaseCustomRenderer {
     drawHighlight?: (c: Canvas, e: Highlight, left: number, top: number, right: number, bottom: number, paint: Paint) => void;
 }
 /**
+ * The attributes of a `<radarchart>`, on top of `PieRadarChartProperties`.
+ * Merged into `RadarChart` below.
+ */
+export interface RadarChartProperties {
+    /** width of the main web lines */
+    webLineWidth: number;
+    /** width of the inner web lines */
+    webLineWidthInner: number;
+    /** color for the main web lines */
+    webColor: Color | string;
+    /** color for the inner web */
+    webColorInner: Color | string;
+    /** transparency the grid is drawn with (0-255) */
+    webAlpha: number;
+    /** flag indicating if the web lines should be drawn or not */
+    drawWeb: boolean;
+    /**
+     * the number of web-lines that should be skipped on chart web before the
+     * next one is drawn. This targets the lines that come from the center of the RadarChart.
+     * If count = 1 -> 1 line is skipped in between
+     */
+    skipWebLineCount: number;
+    customRenderer: CustomRenderer;
+}
+export interface RadarChart extends RadarChartProperties {}
+
+/**
  * Implementation of the RadarChart, a "spidernet"-like chart. It works best
  * when displaying 5-10 entries per DataSet.
  *
@@ -26,34 +53,16 @@ export interface CustomRenderer extends BaseCustomRenderer {
  */
 export class RadarChart extends PieRadarChartBase<Entry, RadarDataSet, RadarData> {
     renderer: RadarChartRenderer;
-    /**
-     * width of the main web lines
-     */
     webLineWidth = 1.5;
 
-    /**
-     * width of the inner web lines
-     */
     webLineWidthInner = 1.5;
 
-    /**
-     * color for the main web lines
-     */
     webColor: Color | string = new Color(255, 122, 122, 122);
 
-    /**
-     * color for the inner web
-     */
     webColorInner: Color | string = new Color(255, 122, 122, 122);
 
-    /**
-     * transparency the grid is drawn with (0-255)
-     */
     webAlpha = 150;
 
-    /**
-     * flag indicating if the web lines should be drawn or not
-     */
     drawWeb = true;
 
     /**
@@ -217,6 +226,4 @@ export class RadarChart extends PieRadarChartBase<Entry, RadarDataSet, RadarData
     public get yRange() {
         return this.yAxis.axisRange;
     }
-
-    customRenderer: CustomRenderer;
 }
