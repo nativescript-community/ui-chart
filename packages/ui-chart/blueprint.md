@@ -179,6 +179,37 @@ onChartLoaded(args) {
 }
 ```
 
+## NativeScript + Svelte 5
+The `svelte5` entry registers the chart elements and types their attributes: one import is enough (it needs `@nativescript-community/svelte-native` 5).
+```ts
+// app/main.ts
+import { register as registerCharts } from '@nativescript-community/ui-chart/svelte5';
+
+registerCharts();
+```
+`register()` registers `linechart`, `scatterchart`, `combinedchart`, `barchart`, `horizontalbarchart`, `bubblechart`, `candlestickchart`, `piechart` and `radarchart`. A chart is only loaded when its tag is used. svelte-check then knows the attributes and the events of each tag:
+```svelte
+<linechart dragDecelerationEnabled={false} onhighlight={(event) => console.log(event.highlight)} onzoom={(event) => console.log(event.scaleX)} />
+```
+
+**Another tag name**
+To use another name, register it yourself and type it with the attributes of the chart (`LineChartAttributes`, `ScatterChartAttributes`, `CombinedChartAttributes`, `BarChartAttributes`, `HorizontalBarChartAttributes`, `BubbleChartAttributes`, `CandleStickChartAttributes`, `PieChartAttributes` or `RadarChartAttributes`), in a `.ts` file of your project, for example `main.ts`:
+```ts
+import { registerNativeViewElement } from '@nativescript-community/svelte-native/dom';
+import type { LineChartAttributes } from '@nativescript-community/ui-chart/svelte5';
+
+registerNativeViewElement('mychart', () => require('@nativescript-community/ui-chart/charts/LineChart').LineChart);
+
+declare global {
+    namespace svelteNative.JSX {
+        interface IntrinsicElements {
+            mychart: LineChartAttributes;
+        }
+    }
+}
+```
+svelte-native lowercases the name it registers, so at runtime `<mychart>` and `<myChart>` are the same element. svelte-check looks the tag up as you write it in the template: a key is accepted as written and in lowercase, so declaring `myChart` types both `<myChart>` and `<mychart>`, but declaring `mychart` does not type `<myChart>`. Declare the key as you write the tag.
+
 ## About
 
 This plugin is based on [MPAndroidChart](https://github.com/PhilJay/MPAndroidChart), a powerful & easy to use chart library. Therefore, special thanks goes to Philipp Jahoda, the creator of [MPAndroidChart](https://github.com/PhilJay/MPAndroidChart) and the rest of his team.

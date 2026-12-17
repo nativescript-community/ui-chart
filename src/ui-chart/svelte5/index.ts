@@ -1,12 +1,11 @@
-// Types only: the chart elements for svelte-check with Svelte 5. An app only has to import this entry
-// (`import type {} from '@nativescript-community/ui-chart/svelte5'`) to get `<linechart>`, `<piechart>`...
-// The attributes are the `*Properties` interfaces of the plugin, this file only adds what a template writes
-// differently from the class: the `on:event` callbacks.
+// The single entry of a Svelte 5 app for the charts: `register()` registers the chart elements under their default
+// names and the same import brings the typings of `<linechart>`, `<piechart>`...
+// The `references` bring in the `svelteNative.JSX` types declared below, and `svelteNative.JSX.CanvasAttributes`
+// (the base of the charts, they are canvas views): an `import type {}` would be dropped by the declaration emit.
+/// <reference types="@nativescript-community/svelte-native" preserve="true" />
+/// <reference types="@nativescript-community/ui-canvas/svelte5" preserve="true" />
+import { registerNativeViewElement } from '@nativescript-community/svelte-native/dom';
 import type { EventData } from '@nativescript/core';
-// brings in the `svelteNative.JSX` types declared below
-import type {} from '@nativescript-community/svelte-native';
-// `svelteNative.JSX.CanvasAttributes`, the base of the charts (they are canvas views)
-import type {} from '@nativescript-community/ui-canvas/svelte5';
 import type { BarChart, BarChartProperties } from '../charts/BarChart';
 import type { BarLineChartProperties } from '../charts/BarLineChartBase';
 import type { BubbleChart, BubbleChartProperties } from '../charts/BubbleChart';
@@ -19,6 +18,20 @@ import type { PieChart, PieChartProperties } from '../charts/PieChart';
 import type { PieRadarChartProperties } from '../charts/PieRadarChartBase';
 import type { RadarChart, RadarChartProperties } from '../charts/RadarChart';
 import type { ScatterChart, ScatterChartProperties } from '../charts/ScatterChart';
+
+// The elements are resolved lazily: a chart is only loaded when its tag is used. The same name with another case is the
+// same element (svelte-native lowercases the names), and another name is registered the same way, see the readme.
+export function register() {
+    registerNativeViewElement('linechart', () => require('../charts/LineChart').LineChart);
+    registerNativeViewElement('scatterchart', () => require('../charts/ScatterChart').ScatterChart);
+    registerNativeViewElement('combinedchart', () => require('../charts/CombinedChart').CombinedChart);
+    registerNativeViewElement('barchart', () => require('../charts/BarChart').BarChart);
+    registerNativeViewElement('horizontalbarchart', () => require('../charts/HorizontalBarChart').HorizontalBarChart);
+    registerNativeViewElement('bubblechart', () => require('../charts/BubbleChart').BubbleChart);
+    registerNativeViewElement('candlestickchart', () => require('../charts/CandleStickChart').CandleStickChart);
+    registerNativeViewElement('piechart', () => require('../charts/PieChart').PieChart);
+    registerNativeViewElement('radarchart', () => require('../charts/RadarChart').RadarChart);
+}
 
 // A chart raises its own `tap`, `pan`... events with its own data instead of the view gesture ones, and its gesture
 // options are the object of the chart class (not the `(view, tag, rootTag) => options` function): the chart types
@@ -95,3 +108,17 @@ declare global {
         }
     }
 }
+
+// to type a chart registered under another name, see the readme
+export type ChartAttributes = svelteNative.JSX.ChartAttributes;
+export type BarLineChartAttributes = svelteNative.JSX.BarLineChartAttributes;
+export type PieRadarChartAttributes = svelteNative.JSX.PieRadarChartAttributes;
+export type LineChartAttributes = svelteNative.JSX.LineChartAttributes;
+export type ScatterChartAttributes = svelteNative.JSX.ScatterChartAttributes;
+export type CombinedChartAttributes = svelteNative.JSX.CombinedChartAttributes;
+export type BarChartAttributes = svelteNative.JSX.BarChartAttributes;
+export type HorizontalBarChartAttributes = svelteNative.JSX.HorizontalBarChartAttributes;
+export type BubbleChartAttributes = svelteNative.JSX.BubbleChartAttributes;
+export type CandleStickChartAttributes = svelteNative.JSX.CandleStickChartAttributes;
+export type PieChartAttributes = svelteNative.JSX.PieChartAttributes;
+export type RadarChartAttributes = svelteNative.JSX.RadarChartAttributes;
