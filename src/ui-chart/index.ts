@@ -8,6 +8,8 @@ export { BubbleChart } from './charts/BubbleChart';
 export { CandleStickChart } from './charts/CandleStickChart';
 export { CombinedChart } from './charts/CombinedChart';
 export type {
+    ChartDrawEventData,
+    ChartEventData,
     ChartGestureData,
     ChartGestureEventData,
     ChartPostDrawEventData,
