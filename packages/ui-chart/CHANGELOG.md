@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.1.1](https://github.com/nativescript-community/ui-chart/compare/v2.1.0...v2.1.1) (2026-12-20)
+
+### Bug Fixes
+
+* **svelte5:** type the chart events with the chart as `object` and add the `on<event>` forms ([9a50274](https://github.com/nativescript-community/ui-chart/commit/9a50274885978215dcf686a99c10e88c631a853c))
+
 ## [2.1.0](https://github.com/nativescript-community/ui-chart/compare/v2.0.33...v2.1.0) (2026-12-17)
 
 ### Features
