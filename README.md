@@ -49,6 +49,7 @@
 * [NativeScript + Vue](#nativescript--vue)
 * [NativeScript + Angular](#nativescript--angular)
 * [NativeScript + Svelte 5](#nativescript--svelte-5)
+* [Fill gradients, custom renderers and releasing a chart](#fill-gradients-custom-renderers-and-releasing-a-chart)
 * [About](#about)
 	* [Examples:](#examples)
 * [Demos and Development](#demos-and-development)
@@ -309,6 +310,28 @@ declare global {
 }
 ```
 svelte-native lowercases the name it registers, so at runtime `<mychart>` and `<myChart>` are the same element. svelte-check looks the tag up as you write it in the template: a key is accepted as written and in lowercase, so declaring `myChart` types both `<myChart>` and `<mychart>`, but declaring `mychart` does not type `<myChart>`. Declare the key as you write the tag.
+
+
+[](#fill-gradients-custom-renderers-and-releasing-a-chart)
+
+
+[](#fill-gradients-custom-renderers-and-releasing-a-chart)
+
+## Fill gradients, custom renderers and releasing a chart
+
+A fill that depends on the size of the plot (a gradient from the top of the plot to its foot) is a `fillGradient` of the data set, made when the data set is drawn:
+
+```typescript
+set.drawFilledEnabled = true;
+set.fillColor = '#2a9d8f'; // used until the plot has a size
+set.fillGradient = { colors: ['#782a9d8f', '#002a9d8f'] }; // top of the plot to its foot, `direction: 'horizontal'` for left to right
+// or any shader, made at each draw with the chart that draws:
+set.fillShader = (chart) => new LinearGradient(0, chart.viewPortHandler.contentTop, 0, chart.viewPortHandler.contentBottom, [...], [0, 1], TileMode.CLAMP);
+```
+
+`chart.customRenderer` has the same type (`ChartCustomRenderer`) on every chart, so it can be set through a `BarChart | LineChart`. Each chart only calls the hooks of its type (the arguments of `drawHighlight` are the ones of the chart: `(c, e, set, paint)` for a line, `(c, e, left, top, right, bottom, paint)` for a bar...).
+
+When the native view of a chart is disposed (the view is unloaded) the chart lets go of its `data`, its highlights and its custom renderers (`releaseOnDispose`, true by default), so nothing keeps the view alive: no need to set them to `null` by hand. If a view can be loaded again, set its `data` again. `chart.releaseOnDispose = false` keeps them.
 
 
 [](#about)
