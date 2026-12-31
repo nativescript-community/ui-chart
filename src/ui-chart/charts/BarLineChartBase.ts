@@ -159,6 +159,16 @@ export abstract class BarLineChartBase<U extends Entry, D extends IBarLineScatte
     // /** the approximator object used for data filtering */
     // private Approximator this.mApproximator;
 
+    protected releaseReferences() {
+        super.releaseReferences();
+        if (this.mAxisLeft) {
+            this.mAxisLeft.customRenderer = null;
+        }
+        if (this.mAxisRight) {
+            this.mAxisRight.customRenderer = null;
+        }
+    }
+
     protected init() {
         super.init();
 

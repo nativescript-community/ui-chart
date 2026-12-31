@@ -11,6 +11,7 @@ import type { CustomRenderer as BBCustomRenderer } from './BubbleChart';
 import type { CustomRenderer as CSCustomRenderer } from './CandleStickChart';
 import type { CustomRenderer as BCustomRenderer } from './BarChart';
 import type { CustomRenderer as LCustomRenderer } from './LineChart';
+import type { ChartCustomRenderer } from '../renderer/ChartCustomRenderer';
 import type { CustomRenderer as SCustomRenderer } from './ScatterChart';
 
 export type CustomRenderer = BBCustomRenderer & CSCustomRenderer & BCustomRenderer & LCustomRenderer & SCustomRenderer;
@@ -52,7 +53,7 @@ export interface CombinedChartProperties {
      * DrawOrder.LINE }, the bars will be drawn behind the lines.
      */
     drawOrder: DrawOrder[];
-    customRenderer: CustomRenderer;
+    customRenderer?: ChartCustomRenderer | null;
 }
 export interface CombinedChart extends CombinedChartProperties {}
 
@@ -84,7 +85,7 @@ export class CombinedChart extends BarLineChartBase<Entry, BarLineScatterCandleB
         return this.mData;
     }
 
-    public set data(data: CombinedData) {
+    public set data(data: CombinedData | null | undefined) {
         // clear renderers first to prevent notifying on removed renderers
         this.renderer.renderers = [];
         super.data = data;

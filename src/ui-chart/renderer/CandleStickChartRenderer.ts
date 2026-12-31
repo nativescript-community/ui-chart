@@ -8,6 +8,7 @@ import { Highlight } from '../highlight/Highlight';
 import { ColorTemplate } from '../utils/ColorTemplate';
 import { Utils } from '../utils/Utils';
 import { ViewPortHandler } from '../utils/ViewPortHandler';
+import type { CustomRenderer as CandleStickCustomRenderer } from '../charts/CandleStickChart';
 import { LineScatterCandleRadarRenderer } from './LineScatterCandleRadarRenderer';
 
 export class CandleStickChartRenderer extends LineScatterCandleRadarRenderer {
@@ -310,7 +311,7 @@ export class CandleStickChartRenderer extends LineScatterCandleRadarRenderer {
             high.drawY = pix.y;
             // draw the lines
             if (customRender && customRender.drawHighlight) {
-                customRender.drawHighlight(c, high, set, paint);
+                (customRender as CandleStickCustomRenderer).drawHighlight(c, high, set, paint);
             } else {
                 this.drawHighlightLines(c, high.drawX, high.drawY, set);
             }

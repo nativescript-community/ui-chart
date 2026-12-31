@@ -8,6 +8,7 @@ import { ScatterChartRenderer } from '../renderer/ScatterChartRenderer';
 import { Canvas, Paint } from '@nativescript-community/ui-canvas';
 import { Highlight } from '../highlight/Highlight';
 import { ViewPortHandler } from '../utils/ViewPortHandler';
+import type { ChartCustomRenderer } from '../renderer/ChartCustomRenderer';
 import { BaseCustomRenderer } from '../renderer/DataRenderer';
 
 export interface CustomRenderer extends BaseCustomRenderer {
@@ -25,7 +26,7 @@ export enum ScatterShape {
     CHEVRON_DOWN = 'CHEVRON_DOWN'
 }
 export interface ScatterChartProperties {
-    customRenderer: CustomRenderer;
+    customRenderer?: ChartCustomRenderer | null;
 }
 export interface ScatterChart extends ScatterChartProperties {}
 

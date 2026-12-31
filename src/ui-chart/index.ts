@@ -19,6 +19,8 @@ export type {
     ChartZoomEventData,
     HighlightEventData
 } from './charts/Chart';
+export type { ChartCustomRenderer, ChartDrawHighlightFunction } from './renderer/ChartCustomRenderer';
+export type { FillGradient, FillShaderFactory } from './interfaces/datasets/IDataSet';
 export type { BarLineChartProperties } from './charts/BarLineChartBase';
 export type { PieRadarChartProperties } from './charts/PieRadarChartBase';
 export type { BarChartProperties } from './charts/BarChart';

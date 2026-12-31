@@ -124,13 +124,13 @@ export class RadarChartRenderer extends LineRadarRenderer {
         if (dataSet.drawFilledEnabled) {
             const renderPaint = this.renderPaint;
             const previousShader = renderPaint.getShader();
-            const shader = dataSet.fillShader;
+            const shader = dataSet.getFillShader(this.mChart);
             if (shader) {
                 renderPaint.setShader(shader);
             }
             const drawable = dataSet.fillDrawable;
             if (drawable) {
-                this.drawFilledPathBitmap(c, surface, drawable, dataSet.fillShader);
+                this.drawFilledPathBitmap(c, surface, drawable, shader);
             } else {
                 this.drawFilledPath(c, surface, dataSet.fillColor, dataSet.fillAlpha);
             }

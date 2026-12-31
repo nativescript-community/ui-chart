@@ -7,6 +7,7 @@ import { CandleDataProvider } from '../interfaces/dataprovider/CandleDataProvide
 import { ICandleDataSet } from '../interfaces/datasets/ICandleDataSet';
 import { CandleStickChartRenderer } from '../renderer/CandleStickChartRenderer';
 import { BaseCustomRenderer } from '../renderer/DataRenderer';
+import type { ChartCustomRenderer } from '../renderer/ChartCustomRenderer';
 import { BarLineChartBase } from './BarLineChartBase';
 
 export interface CustomRenderer extends BaseCustomRenderer {
@@ -18,7 +19,7 @@ export interface CustomRenderer extends BaseCustomRenderer {
     drawHighlight?: (c: Canvas, e: Highlight, set: ICandleDataSet, paint: Paint) => void;
 }
 export interface CandleStickChartProperties {
-    customRenderer: CustomRenderer;
+    customRenderer?: ChartCustomRenderer | null;
 }
 export interface CandleStickChart extends CandleStickChartProperties {}
 

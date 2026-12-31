@@ -92,7 +92,7 @@ export class HorizontalBarChartRenderer extends BarChartRenderer {
         const isSingleColor = !dataSet.colors || dataSet.colors.length === 1;
         const renderPaint = this.renderPaint;
         const previousShader = renderPaint.getShader();
-        const shader = dataSet.fillShader;
+        const shader = dataSet.getFillShader(this.mChart);
         if (shader) {
             renderPaint.setShader(shader);
         }

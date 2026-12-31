@@ -216,7 +216,7 @@ export abstract class AxisBase extends ComponentBase {
     /**
      * custom line renderer
      */
-    customRenderer: CustomRenderer;
+    customRenderer?: CustomRenderer | null;
 
     /**
      * chart it belongs to
