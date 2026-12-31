@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [2.2.0](https://github.com/nativescript-community/ui-chart/compare/v2.1.1...v2.2.0) (2026-12-31)
+
+### Features
+
+* **charts:** lazy fill shaders, one shared customRenderer type, release on dispose ([6b00d3f](https://github.com/nativescript-community/ui-chart/commit/6b00d3f754a9eb4678596bfebf772bfc6ce327ad))
+
 ## [2.1.1](https://github.com/nativescript-community/ui-chart/compare/v2.1.0...v2.1.1) (2026-12-20)
 
 ### Bug Fixes
