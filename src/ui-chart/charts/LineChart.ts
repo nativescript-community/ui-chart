@@ -8,6 +8,7 @@ import { BaseCustomRenderer } from '../renderer/DataRenderer';
 import { LineChartRenderer } from '../renderer/LineChartRenderer';
 import { BarLineChartBase } from './BarLineChartBase';
 import { Chart } from '@nativescript-community/ui-chart/charts/Chart';
+import type { ChartCustomRenderer } from '../renderer/ChartCustomRenderer';
 import { Transformer } from '@nativescript-community/ui-chart/utils/Transformer';
 
 export interface CustomRenderer extends BaseCustomRenderer {
@@ -21,7 +22,7 @@ export interface CustomRenderer extends BaseCustomRenderer {
  * Merged into `LineChart` below.
  */
 export interface LineChartProperties {
-    customRenderer: CustomRenderer;
+    customRenderer?: ChartCustomRenderer | null;
 }
 export interface LineChart extends LineChartProperties {}
 

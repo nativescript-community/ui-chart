@@ -10,6 +10,7 @@ import { Highlight } from '../highlight/Highlight';
 import { BarChartRenderer } from '../renderer/BarChartRenderer';
 import { Canvas, Paint, RectF } from '@nativescript-community/ui-canvas';
 import { IBarDataSet } from '../interfaces/datasets/IBarDataSet';
+import type { ChartCustomRenderer } from '../renderer/ChartCustomRenderer';
 import { BaseCustomRenderer } from '../renderer/DataRenderer';
 
 const LOG_TAG = 'BarChart';
@@ -41,7 +42,7 @@ export interface BarChartProperties {
     drawValueAboveBarEnabled: boolean;
     /** if set to true, a grey area is drawn behind each bar that indicates the maximum value */
     drawBarShadowEnabled: boolean;
-    customRenderer: CustomRenderer;
+    customRenderer?: ChartCustomRenderer | null;
 }
 export interface BarChart extends BarChartProperties {}
 

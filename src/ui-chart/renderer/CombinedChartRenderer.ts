@@ -75,6 +75,17 @@ export class CombinedChartRenderer extends DataRenderer {
         for (const renderer of this.renderers) renderer.initBuffers();
     }
 
+    /**
+     * Releases the drawing bitmaps of the renderers that have one.
+     */
+    public releaseBitmap() {
+        for (const renderer of this.renderers as (DataRenderer & { releaseBitmap?: () => void })[]) {
+            if (renderer && typeof renderer.releaseBitmap === 'function') {
+                renderer.releaseBitmap();
+            }
+        }
+    }
+
     public drawData(c: Canvas) {
         for (const renderer of this.renderers) renderer.drawData(c);
     }

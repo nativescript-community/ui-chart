@@ -5,6 +5,9 @@ import { LegendForm } from '../components/Legend';
 import { AxisDependency } from '../components/YAxis';
 import { ValueFormatter } from '../formatter/ValueFormatter';
 import { Color } from '@nativescript/core/color';
+import { LinearGradient, Shader, TileMode } from '@nativescript-community/ui-canvas';
+import type { Chart } from '../charts/Chart';
+import type { FillGradient, FillShaderFactory } from '../interfaces/datasets/IDataSet';
 import { Utils } from '../utils/Utils';
 import { Rounding } from './DataSet';
 
@@ -255,9 +258,54 @@ export abstract class BaseDataSet<T extends Entry> implements IDataSet<T> {
     }
 
     /**
-     * the shader to be used for filling the line surface
+     * the shader to be used for filling the line surface (or the bars, the slices...).
+     * Either a ready shader, or a function called at each draw with the chart that draws the data set,
+     * to make a shader that depends on the plot (see `fillGradient` for the common case of a gradient).
      */
-    fillShader;
+    fillShader: Shader | FillShaderFactory | null | undefined;
+
+    /**
+     * a linear gradient over the plot of the chart, used for filling when there is no `fillShader`.
+     * It is made when the data set is drawn (the plot has a size only then) and again when the plot changes size.
+     */
+    fillGradient?: FillGradient | null;
+
+    private mFillGradientCache: { gradient: FillGradient; start: number; end: number; shader: Shader } | null = null;
+
+    /**
+     * the shader to fill with when drawing in `chart`: `fillShader` (called with the chart when it is a function),
+     * else the `fillGradient` fitted to the plot of `chart`, else `undefined` (the fill colour is used).
+     */
+    public getFillShader(chart: Chart<any, any, any>): Shader | undefined {
+        const fillShader = this.fillShader;
+        if (typeof fillShader === 'function') {
+            return fillShader(chart) || undefined;
+        }
+        if (fillShader) {
+            return fillShader;
+        }
+        const gradient = this.fillGradient;
+        const handler = chart && chart.viewPortHandler;
+        if (!gradient || !handler || !gradient.colors || gradient.colors.length < 2) {
+            return undefined;
+        }
+        const horizontal = gradient.direction === 'horizontal';
+        const start = horizontal ? handler.contentLeft : handler.contentTop;
+        const end = horizontal ? handler.contentRight : handler.contentBottom;
+        if (!(end > start)) {
+            // the plot has no size yet
+            return undefined;
+        }
+        let cache = this.mFillGradientCache;
+        if (!cache || cache.gradient !== gradient || cache.start !== start || cache.end !== end) {
+            const colors = gradient.colors.map((c) => (c instanceof Color ? c : new Color(c)));
+            const count = colors.length;
+            const positions = gradient.positions && gradient.positions.length === count ? gradient.positions : colors.map((_c, i) => i / (count - 1));
+            const shader = horizontal ? new LinearGradient(start, 0, end, 0, colors, positions, TileMode.CLAMP) : new LinearGradient(0, start, 0, end, colors, positions, TileMode.CLAMP);
+            cache = this.mFillGradientCache = { gradient, start, end, shader };
+        }
+        return cache.shader;
+    }
 
     /**
      * ###### ###### DATA RELATED METHODS ###### ######

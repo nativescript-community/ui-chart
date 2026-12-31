@@ -1,6 +1,7 @@
 import { Color, ObservableArray } from '@nativescript/core';
 import { Font } from '@nativescript/core/ui/styling/font';
-import { DashPathEffect } from '@nativescript-community/ui-canvas';
+import { DashPathEffect, Shader } from '@nativescript-community/ui-canvas';
+import type { Chart } from '../../charts/Chart';
 import { Entry } from '../../data/Entry';
 import { Rounding } from '../../data/DataSet';
 import { AxisDependency } from '../../components/YAxis';
@@ -8,6 +9,23 @@ import { IValueFormatter } from '../../formatter/IValueFormatter';
 import { ValueFormatter } from '../../formatter/ValueFormatter';
 import { MPPointF } from '../../utils/MPPointF';
 import { LegendForm } from '../../components/Legend';
+
+/**
+ * Makes the fill shader of a data set when it is drawn. Return `null` or `undefined` to fill with the fill colour.
+ */
+export type FillShaderFactory = (chart: Chart<any, any, any>) => Shader | null | undefined;
+
+/**
+ * A linear gradient over the plot of the chart (its content rect).
+ */
+export interface FillGradient {
+    /** The colours, from the start to the end of the gradient (at least 2). Their alpha is kept: the `fillAlpha` of the data set should stay 255. */
+    colors: (Color | string)[];
+    /** Where each colour is, from 0 to 1. Default: evenly. */
+    positions?: number[];
+    /** `vertical` (default): the first colour is at the top of the plot, the last at its foot. `horizontal`: left to right. */
+    direction?: 'vertical' | 'horizontal';
+}
 
 /**
  * Created by Philipp Jahoda on 21/10/15.
@@ -380,9 +398,26 @@ export interface IDataSet<T extends Entry> {
     visible: boolean;
 
     /**
-     * Returns the shader used for filling the area below the line.
+     * The shader used for filling the area below the line, the bars, the slices...
+     * It is either a ready shader, or a function called each time the data set is drawn
+     * with the chart that draws it (so a shader that depends on the size of the plot,
+     * like a gradient from the top of the plot to its foot, can be made then).
+     * It wins over `fillGradient`.
      */
-    fillShader: any;
+    fillShader: Shader | FillShaderFactory | null | undefined;
+
+    /**
+     * A gradient spanning the plot of the chart (from its top to its foot, or from its left to its right),
+     * made when the data set is drawn and again when the plot changes size.
+     * Used when there is no `fillShader`. Replace the object (do not mutate it) to change the gradient.
+     */
+    fillGradient?: FillGradient | null;
+
+    /**
+     * Returns the shader to fill with when drawing in `chart`: the `fillShader` (called with the chart if it is a function),
+     * else the `fillGradient` of the plot of `chart`, else `undefined` (the fill colour is used).
+     */
+    getFillShader(chart: Chart<any, any, any>): Shader | undefined;
 
     /**
      * Ignore this dataSet to compute axis minMax

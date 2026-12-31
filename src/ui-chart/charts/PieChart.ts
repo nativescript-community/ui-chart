@@ -10,6 +10,7 @@ import { BaseCustomRenderer } from '../renderer/DataRenderer';
 import { PieChartRenderer } from '../renderer/PieChartRenderer';
 import { MPPointF } from '../utils/MPPointF';
 import { CLog, CLogTypes, Utils } from '../utils/Utils';
+import type { ChartCustomRenderer } from '../renderer/ChartCustomRenderer';
 import { PieRadarChartBase } from './PieRadarChartBase';
 
 const LOG_TAG = 'PieChart';
@@ -85,7 +86,7 @@ export interface PieChartProperties {
      * slices to have the minimum angle. Default: 0
      */
     minAngleForSlices: number;
-    customRenderer: CustomRenderer;
+    customRenderer?: ChartCustomRenderer | null;
 }
 export interface PieChart extends PieChartProperties {}
 

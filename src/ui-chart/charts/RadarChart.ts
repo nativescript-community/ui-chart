@@ -11,6 +11,7 @@ import { XAxisRendererRadarChart } from '../renderer/XAxisRendererRadarChart';
 import { YAxisRendererRadarChart } from '../renderer/YAxisRendererRadarChart';
 import { CLog, CLogTypes, Utils } from '../utils/Utils';
 import { Highlight } from '../highlight/Highlight';
+import type { ChartCustomRenderer } from '../renderer/ChartCustomRenderer';
 import { BaseCustomRenderer } from '../renderer/DataRenderer';
 
 const LOG_TAG = 'RadarChart';
@@ -41,7 +42,7 @@ export interface RadarChartProperties {
      * If count = 1 -> 1 line is skipped in between
      */
     skipWebLineCount: number;
-    customRenderer: CustomRenderer;
+    customRenderer?: ChartCustomRenderer | null;
 }
 export interface RadarChart extends RadarChartProperties {}
 
@@ -77,6 +78,13 @@ export class RadarChart extends PieRadarChartBase<Entry, RadarDataSet, RadarData
 
     public yAxisRenderer: YAxisRendererRadarChart;
     public xAxisRenderer: XAxisRendererRadarChart;
+
+    protected releaseReferences() {
+        super.releaseReferences();
+        if (this.yAxis) {
+            this.yAxis.customRenderer = null;
+        }
+    }
 
     protected init() {
         super.init();

@@ -22,6 +22,7 @@ import { ChartInterface } from '../interfaces/dataprovider/ChartInterface';
 import { IDataSet } from '../interfaces/datasets/IDataSet';
 import { ViewPortJob } from '../jobs/ViewPortJob';
 import { ChartTouchListener } from '../listener/ChartTouchListener';
+import type { ChartCustomRenderer } from '../renderer/ChartCustomRenderer';
 import { DataRenderer } from '../renderer/DataRenderer';
 import { LegendRenderer } from '../renderer/LegendRenderer';
 import { CLog, CLogTypes, Utils } from '../utils/Utils';
@@ -126,6 +127,11 @@ export interface ChartProperties {
     drawMarkersEnabled: boolean;
     /** The view that represents the marker. */
     marker: IMarker;
+    /**
+     * Hooks to draw some parts of the chart yourself (the highlight, a bar, a line, a slice, the values...). Only the hooks of the type of the chart are called.
+     * The same type for every chart; it is let go when the view is disposed (see `releaseOnDispose`).
+     */
+    customRenderer?: ChartCustomRenderer | null;
 }
 export interface Chart<U extends Entry, D extends IDataSet<U>, T extends ChartData<U, D>> extends ChartProperties {}
 
@@ -241,6 +247,13 @@ export abstract class Chart<U extends Entry, D extends IDataSet<U>, T extends Ch
     highlightsFilterByAxis = true;
 
     disableScrollEnabled = true;
+
+    /**
+     * If true (default), the chart lets go of its data, its highlights and its custom renderers when its native view
+     * is disposed (the view is unloaded), so nothing keeps the view alive. The chart is then empty: set `data` (and `customRenderer`)
+     * again if the view is loaded again. Set to false to keep them.
+     */
+    releaseOnDispose = true;
     /**
      * tasks to be done after the view is setup
      */
@@ -261,6 +274,32 @@ export abstract class Chart<U extends Entry, D extends IDataSet<U>, T extends Ch
     disposeNativeView() {
         super.disposeNativeView();
         this.chartTouchListener && this.chartTouchListener.dispose();
+        if (this.releaseOnDispose) {
+            this.releaseReferences();
+        }
+    }
+
+    /**
+     * Lets go of what could keep this view (and its native view) alive once it is disposed: the data (and so the entries and
+     * the data sets), the highlights, the custom renderers and the drawing bitmap of the renderer.
+     * Called when the native view is disposed, unless `releaseOnDispose` is false.
+     * After that the chart is empty: set `data` again if the view is loaded again.
+     */
+    protected releaseReferences() {
+        this.mData = null;
+        this.offsetsCalculated = false;
+        this.indicesToHighlight = null;
+        if (this.chartTouchListener) {
+            this.chartTouchListener.lastHighlighted = null;
+        }
+        this.customRenderer = null;
+        if (this.xAxis) {
+            this.xAxis.customRenderer = null;
+        }
+        const renderer = this.renderer as DataRenderer & { releaseBitmap?: () => void };
+        if (renderer && typeof renderer.releaseBitmap === 'function') {
+            renderer.releaseBitmap();
+        }
     }
 
     /**
@@ -303,7 +342,7 @@ export abstract class Chart<U extends Entry, D extends IDataSet<U>, T extends Ch
      *
      * @param data
      */
-    public set data(data: T) {
+    public set data(data: T | null | undefined) {
         this.mData = data;
         this.offsetsCalculated = false;
 

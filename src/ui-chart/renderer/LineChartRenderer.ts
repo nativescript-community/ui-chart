@@ -10,6 +10,7 @@ import { ColorTemplate } from '../utils/ColorTemplate';
 import { Transformer } from '../utils/Transformer';
 import { Utils } from '../utils/Utils';
 import { ViewPortHandler } from '../utils/ViewPortHandler';
+import type { CustomRenderer as LineCustomRenderer } from '../charts/LineChart';
 import { LineRadarRenderer } from './LineRadarRenderer';
 
 interface XYPoint {
@@ -679,9 +680,9 @@ export class LineChartRenderer extends LineRadarRenderer {
 
         const drawable = dataSet.fillDrawable;
         if (drawable) {
-            this.drawFilledPathBitmap(c, spline, drawable, dataSet.fillShader);
+            this.drawFilledPathBitmap(c, spline, drawable, dataSet.getFillShader(this.mChart));
         } else {
-            this.drawFilledPath(c, spline, color || dataSet.fillColor, dataSet.fillAlpha, dataSet.fillShader);
+            this.drawFilledPath(c, spline, color || dataSet.fillColor, dataSet.fillAlpha, dataSet.getFillShader(this.mChart));
         }
     }
 
@@ -872,7 +873,7 @@ export class LineChartRenderer extends LineRadarRenderer {
                 continue;
             }
             if (customRender && customRender.drawHighlight) {
-                customRender.drawHighlight(c, high, set, paint);
+                (customRender as LineCustomRenderer).drawHighlight(c, high, set, paint);
             } else {
                 this.drawHighlightLines(c, high.drawX, high.drawY, set);
             }

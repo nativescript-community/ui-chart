@@ -10,6 +10,7 @@ import { IBarDataSet } from '../interfaces/datasets/IBarDataSet';
 import { Transformer } from '../utils/Transformer';
 import { Utils } from '../utils/Utils';
 import { ViewPortHandler } from '../utils/ViewPortHandler';
+import type { CustomRenderer as BarCustomRenderer } from '../charts/BarChart';
 import { BarLineScatterCandleBubbleRenderer } from './BarLineScatterCandleBubbleRenderer';
 
 export class BarChartRenderer extends BarLineScatterCandleBubbleRenderer {
@@ -147,7 +148,7 @@ export class BarChartRenderer extends BarLineScatterCandleBubbleRenderer {
         // const isInverted = chart.isInverted(dataSet.axisDependency);
         const renderPaint = this.renderPaint;
         const previousShader = renderPaint.getShader();
-        const shader = dataSet.fillShader;
+        const shader = dataSet.getFillShader(this.mChart);
         if (shader) {
             renderPaint.setShader(shader);
         }
@@ -477,7 +478,7 @@ export class BarChartRenderer extends BarLineScatterCandleBubbleRenderer {
             const customRender = this.mChart.customRenderer;
             if (customRender && customRender.drawHighlight) {
                 const rect = barRect;
-                customRender.drawHighlight(c, high, rect.left, rect.top, rect.right, rect.bottom, paint);
+                (customRender as BarCustomRenderer).drawHighlight(c, high, rect.left, rect.top, rect.right, rect.bottom, paint);
             } else {
                 c.drawRect(barRect, paint);
             }

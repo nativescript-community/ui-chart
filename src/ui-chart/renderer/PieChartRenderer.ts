@@ -9,6 +9,7 @@ import { IPieDataSet } from '../interfaces/datasets/IPieDataSet';
 import { ColorTemplate } from '../utils/ColorTemplate';
 import { MPPointF } from '../utils/MPPointF';
 import { Utils } from '../utils/Utils';
+import type { CustomRenderer as PieCustomRenderer } from '../charts/PieChart';
 import { ViewPortHandler } from '../utils/ViewPortHandler';
 
 export class PieChartRenderer extends DataRenderer {
@@ -211,7 +212,7 @@ export class PieChartRenderer extends DataRenderer {
         const renderPaint = this.renderPaint;
         const pathBuffer = Utils.getTempPath();
         const previousShader = renderPaint.getShader();
-        const shader = dataSet.fillShader;
+        const shader = dataSet.getFillShader(this.mChart);
         if (shader) {
             renderPaint.setShader(shader);
         }
@@ -843,7 +844,7 @@ export class PieChartRenderer extends DataRenderer {
 
             pathBuffer.close();
             if (customRender && customRender.drawHighlight) {
-                customRender.drawHighlight(c, high, pathBuffer, renderPaint);
+                (customRender as PieCustomRenderer).drawHighlight(c, high, pathBuffer, renderPaint);
             } else {
                 c.drawPath(pathBuffer, renderPaint);
             }

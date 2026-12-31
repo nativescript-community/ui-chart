@@ -6,6 +6,7 @@ import { BubbleDataProvider } from '../interfaces/dataprovider/BubbleDataProvide
 import { IBubbleDataSet } from '../interfaces/datasets/IBubbleDataSet';
 import { BubbleChartRenderer } from '../renderer/BubbleChartRenderer';
 import { BaseCustomRenderer } from '../renderer/DataRenderer';
+import type { ChartCustomRenderer } from '../renderer/ChartCustomRenderer';
 import { BarLineChartBase } from './BarLineChartBase';
 
 export interface CustomRenderer extends BaseCustomRenderer {
@@ -14,7 +15,7 @@ export interface CustomRenderer extends BaseCustomRenderer {
 }
 
 export interface BubbleChartProperties {
-    customRenderer: CustomRenderer;
+    customRenderer?: ChartCustomRenderer | null;
 }
 export interface BubbleChart extends BubbleChartProperties {}
 

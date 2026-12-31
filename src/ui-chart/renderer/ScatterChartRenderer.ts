@@ -7,6 +7,7 @@ import { Highlight } from '../highlight/Highlight';
 import { IScatterDataSet } from '../interfaces/datasets/IScatterDataSet';
 import { CLog, CLogTypes, Utils } from '../utils/Utils';
 import { ViewPortHandler } from '../utils/ViewPortHandler';
+import type { CustomRenderer as ScatterCustomRenderer } from '../charts/ScatterChart';
 import { LineScatterCandleRadarRenderer } from './LineScatterCandleRadarRenderer';
 
 export class ScatterChartRenderer extends LineScatterCandleRadarRenderer {
@@ -50,7 +51,7 @@ export class ScatterChartRenderer extends LineScatterCandleRadarRenderer {
         const renderPaint = this.renderPaint;
         const pixelBuffer = Utils.getTempArray(2);
         const previousShader = renderPaint.getShader();
-        const shader = dataSet.fillShader;
+        const shader = dataSet.getFillShader(this.mChart);
         if (shader) {
             renderPaint.setShader(shader);
         }
@@ -180,7 +181,7 @@ export class ScatterChartRenderer extends LineScatterCandleRadarRenderer {
             high.y = pix.y;
 
             if (customRender && customRender.drawHighlight) {
-                customRender.drawHighlight(c, high, set, paint);
+                (customRender as ScatterCustomRenderer).drawHighlight(c, high, set, paint);
             } else {
                 this.drawHighlightLines(c, pix.x, pix.y, set);
             }

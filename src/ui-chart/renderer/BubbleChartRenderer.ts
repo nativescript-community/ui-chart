@@ -7,6 +7,7 @@ import { BubbleEntry } from '../data/BubbleEntry';
 import { Highlight } from '../highlight/Highlight';
 import { Utils } from '../utils/Utils';
 import { ViewPortHandler } from '../utils/ViewPortHandler';
+import type { CustomRenderer as BubbleCustomRenderer } from '../charts/BubbleChart';
 import { BarLineScatterCandleBubbleRenderer } from './BarLineScatterCandleBubbleRenderer';
 
 /**
@@ -73,7 +74,7 @@ export class BubbleChartRenderer extends BarLineScatterCandleBubbleRenderer {
         const customRender = this.mChart.customRenderer;
         const renderPaint = this.renderPaint;
         const previousShader = renderPaint.getShader();
-        const shader = dataSet.fillShader;
+        const shader = dataSet.getFillShader(this.mChart);
         if (shader) {
             renderPaint.setShader(shader);
         }
@@ -256,7 +257,7 @@ export class BubbleChartRenderer extends BarLineScatterCandleBubbleRenderer {
             paint.setStrokeWidth(set.highlightCircleWidth);
 
             if (customRender && customRender.drawHighlight) {
-                customRender.drawHighlight(c, high, pointBuffer[0], pointBuffer[1], shapeHalf, paint);
+                (customRender as BubbleCustomRenderer).drawHighlight(c, high, pointBuffer[0], pointBuffer[1], shapeHalf, paint);
             } else {
                 c.drawCircle(pointBuffer[0], pointBuffer[1], shapeHalf, paint);
             }
