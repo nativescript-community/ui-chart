@@ -79,6 +79,13 @@ export class RadarChart extends PieRadarChartBase<Entry, RadarDataSet, RadarData
     public yAxisRenderer: YAxisRendererRadarChart;
     public xAxisRenderer: XAxisRendererRadarChart;
 
+    protected releaseReferences() {
+        super.releaseReferences();
+        if (this.yAxis) {
+            this.yAxis.customRenderer = null;
+        }
+    }
+
     protected init() {
         super.init();
 
